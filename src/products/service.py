@@ -42,7 +42,7 @@ def create_product(name: str, description: str, price: float, sku: str) -> dict:
         return format_api_response(product_data, 201, "Product created successfully")
     except Exception as e:
         logger.error(f"Unexpected error creating product: {e}", exc_info=True)
-        return format_api_error(f"Internal error: {e}", 500)
+        return format_api_error("An internal error occurred", 500)
 
 
 def get_product(product_id: str) -> dict:
@@ -64,7 +64,7 @@ def get_product(product_id: str) -> dict:
         return format_api_response(product_data, 200, "Product retrieved successfully")
     except Exception as e:
         logger.error(f"Unexpected error fetching product {product_id}: {e}", exc_info=True)
-        return format_api_error(f"Internal error: {e}", 500)
+        return format_api_error("An internal error occurred", 500)
 
 
 def list_products(page: int = 1, page_size: int = 20, category: str = None) -> dict:
@@ -85,7 +85,7 @@ def list_products(page: int = 1, page_size: int = 20, category: str = None) -> d
         return format_api_response(paginated, 200, "Products retrieved successfully")
     except Exception as e:
         logger.error(f"Unexpected error listing products: {e}", exc_info=True)
-        return format_api_error(f"Internal error: {e}", 500)
+        return format_api_error("An internal error occurred", 500)
 
 
 def search_products(query: str, page: int = 1, page_size: int = 20) -> dict:
@@ -108,4 +108,4 @@ def search_products(query: str, page: int = 1, page_size: int = 20) -> dict:
         return format_api_response(paginated, 200, "Search results retrieved")
     except Exception as e:
         logger.error(f"Unexpected error searching products: {e}", exc_info=True)
-        return format_api_error(f"Internal error: {e}", 500)
+        return format_api_error("An internal error occurred", 500)

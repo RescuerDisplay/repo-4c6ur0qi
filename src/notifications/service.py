@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 
 def send_email_notification(to_email: str, subject: str, body: str) -> dict:
     """Send an email notification."""
-    logger.info(f"Sending email to {to_email}: {subject}")
+    logger.info("Sending email notification")
 
     try:
         errors = []
@@ -40,12 +40,12 @@ def send_email_notification(to_email: str, subject: str, body: str) -> dict:
         return format_api_response(notification_data, 201, "Notification sent")
     except Exception as e:
         logger.error(f"Unexpected error sending email notification: {e}", exc_info=True)
-        return format_api_error(f"Internal error: {e}", 500)
+        return format_api_error("An internal error occurred", 500)
 
 
 def send_sms_notification(to_phone: str, message: str) -> dict:
     """Send an SMS notification."""
-    logger.info(f"Sending SMS to {to_phone}")
+    logger.info("Sending SMS notification")
 
     try:
         errors = []
@@ -71,7 +71,7 @@ def send_sms_notification(to_phone: str, message: str) -> dict:
         return format_api_response(notification_data, 201, "SMS sent")
     except Exception as e:
         logger.error(f"Unexpected error sending SMS notification: {e}", exc_info=True)
-        return format_api_error(f"Internal error: {e}", 500)
+        return format_api_error("An internal error occurred", 500)
 
 
 def list_notifications(page: int = 1, page_size: int = 20, type_filter: str = None) -> dict:
@@ -92,4 +92,4 @@ def list_notifications(page: int = 1, page_size: int = 20, type_filter: str = No
         return format_api_response(paginated, 200, "Notifications retrieved")
     except Exception as e:
         logger.error(f"Unexpected error listing notifications: {e}", exc_info=True)
-        return format_api_error(f"Internal error: {e}", 500)
+        return format_api_error("An internal error occurred", 500)

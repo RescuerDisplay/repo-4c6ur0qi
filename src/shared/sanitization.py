@@ -32,6 +32,8 @@ def sanitize_string(value: str) -> str:
     value = value.strip()
     value = re.sub(r'<[^>]*>', '', value)
     value = value.replace('&', '&amp;')
+    value = value.replace('<', '&lt;')
+    value = value.replace('>', '&gt;')
     value = value.replace('"', '&quot;')
     value = value.replace("'", '&#x27;')
     return value
