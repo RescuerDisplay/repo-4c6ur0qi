@@ -1,111 +1,15 @@
 """Product service module with various operations."""
 
-import json
 import logging
 import re
 from datetime import datetime, timezone
 
+from src.shared.pagination import paginate_results
+from src.shared.responses import format_api_error, format_api_response
+from src.shared.sanitization import sanitize_string
+from src.shared.validators import validate_price
+
 logger = logging.getLogger(__name__)
-
-
-def validate_email(email: str) -> bool:
-    """Validate an email address format."""
-    if not email or not isinstance(email, str):
-        return False
-    pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
-    return bool(re.match(pattern, email))
-
-
-def format_api_response(data, status_code: int = 200, message: str = "Success"):
-    """Format a standard API response."""
-    response = {
-        "status": "success" if status_code < 400 else "error",
-        "status_code": status_code,
-        "message": message,
-        "data": data,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    }
-    return response
-
-
-def format_api_error(error_message: str, status_code: int = 500, details=None):
-    """Format a standard API error response."""
-    response = {
-        "status": "error",
-        "status_code": status_code,
-        "message": error_message,
-        "data": None,
-        "errors": details or [],
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    }
-    return response
-
-
-def paginate_results(items: list, page: int = 1, page_size: int = 20) -> dict:
-    """Paginate a list of results."""
-    if page < 1:
-        page = 1
-    if page_size < 1:
-        page_size = 20
-    if page_size > 100:
-        page_size = 100
-
-    total_items = len(items)
-    total_pages = (total_items + page_size - 1) // page_size
-    start_idx = (page - 1) * page_size
-    end_idx = start_idx + page_size
-
-    return {
-        "items": items[start_idx:end_idx],
-        "pagination": {
-            "page": page,
-            "page_size": page_size,
-            "total_items": total_items,
-            "total_pages": total_pages,
-            "has_next": page < total_pages,
-            "has_previous": page > 1,
-        },
-    }
-
-
-def sanitize_string(value: str) -> str:
-    """Sanitize a string by removing dangerous characters."""
-    if not value or not isinstance(value, str):
-        return ""
-    value = value.strip()
-    value = re.sub(r'<[^>]*>', '', value)
-    value = value.replace('&', '&amp;')
-    value = value.replace('"', '&quot;')
-    value = value.replace("'", '&#x27;')
-    return value
-
-
-def retry_operation(func, max_retries: int = 3, delay: float = 1.0):
-    """Retry an operation with exponential backoff."""
-    import time
-
-    last_exception = None
-    for attempt in range(max_retries):
-        try:
-            return func()
-        except Exception as e:
-            last_exception = e
-            logger.warning(
-                f"Attempt {attempt + 1}/{max_retries} failed: {e}"
-            )
-            if attempt < max_retries - 1:
-                time.sleep(delay * (2 ** attempt))
-
-    raise last_exception
-
-
-def validate_price(price) -> bool:
-    """Validate a price value."""
-    try:
-        price = float(price)
-        return price > 0
-    except (TypeError, ValueError):
-        return False
 
 
 def create_product(name: str, description: str, price: float, sku: str) -> dict:
