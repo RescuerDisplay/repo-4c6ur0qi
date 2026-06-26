@@ -37,8 +37,8 @@ def validate_order_items(items: list) -> list:
         quantity = item.get("quantity")
         if quantity is None:
             errors.append(f"Item {i+1}: quantity is required")
-        elif not isinstance(quantity, (int, float)):
-            errors.append(f"Item {i+1}: quantity must be a number")
+        elif not isinstance(quantity, int) or isinstance(quantity, bool):
+            errors.append(f"Item {i+1}: quantity must be an integer")
         elif quantity < 1:
             errors.append(f"Item {i+1}: quantity must be at least 1")
         price = item.get("price")
@@ -87,7 +87,7 @@ def calculate_order_total(items: list) -> dict:
 
 def create_order(customer_email: str, items: list, shipping_address: str) -> dict:
     """Create a new order."""
-    logger.info(f"Creating order for {customer_email}")
+    logger.info("Creating new order")
 
     try:
         errors = []
@@ -117,7 +117,7 @@ def create_order(customer_email: str, items: list, shipping_address: str) -> dic
         return format_api_response(order_data, 201, "Order created successfully")
     except Exception as e:
         logger.error(f"Unexpected error creating order: {e}", exc_info=True)
-        return format_api_error(f"Internal error: {e}", 500)
+        return format_api_error("An internal error occurred", 500)
 
 
 def get_order(order_id: str) -> dict:
@@ -139,7 +139,7 @@ def get_order(order_id: str) -> dict:
         return format_api_response(order_data, 200, "Order retrieved successfully")
     except Exception as e:
         logger.error(f"Unexpected error fetching order {order_id}: {e}", exc_info=True)
-        return format_api_error(f"Internal error: {e}", 500)
+        return format_api_error("An internal error occurred", 500)
 
 
 def list_orders(page: int = 1, page_size: int = 20, status: str = None) -> dict:
@@ -160,4 +160,4 @@ def list_orders(page: int = 1, page_size: int = 20, status: str = None) -> dict:
         return format_api_response(paginated, 200, "Orders retrieved successfully")
     except Exception as e:
         logger.error(f"Unexpected error listing orders: {e}", exc_info=True)
-        return format_api_error(f"Internal error: {e}", 500)
+        return format_api_error("An internal error occurred", 500)

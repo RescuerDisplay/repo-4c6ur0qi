@@ -30,12 +30,12 @@ def get_user(user_id: str) -> dict:
         return format_api_response(user_data, 200, "User retrieved successfully")
     except Exception as e:
         logger.error(f"Unexpected error fetching user {user_id}: {e}", exc_info=True)
-        return format_api_error(f"Internal error: {e}", 500)
+        return format_api_error("An internal error occurred", 500)
 
 
 def create_user(name: str, email: str, phone: str = None) -> dict:
     """Create a new user."""
-    logger.info(f"Creating user with email {email}")
+    logger.info("Creating new user")
 
     try:
         errors = []
@@ -60,7 +60,7 @@ def create_user(name: str, email: str, phone: str = None) -> dict:
         return format_api_response(user_data, 201, "User created successfully")
     except Exception as e:
         logger.error(f"Unexpected error creating user: {e}", exc_info=True)
-        return format_api_error(f"Internal error: {e}", 500)
+        return format_api_error("An internal error occurred", 500)
 
 
 def list_users(page: int = 1, page_size: int = 20) -> dict:
@@ -75,4 +75,4 @@ def list_users(page: int = 1, page_size: int = 20) -> dict:
         return format_api_response(paginated, 200, "Users retrieved successfully")
     except Exception as e:
         logger.error(f"Unexpected error listing users: {e}", exc_info=True)
-        return format_api_error(f"Internal error: {e}", 500)
+        return format_api_error("An internal error occurred", 500)
