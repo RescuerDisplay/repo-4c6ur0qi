@@ -1,5 +1,9 @@
 """Shared pagination utilities."""
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 
 def paginate_results(items: list, page: int = 1, page_size: int = 20) -> dict:
     """Paginate a list of results.
@@ -14,12 +18,28 @@ def paginate_results(items: list, page: int = 1, page_size: int = 20) -> dict:
 
     Returns:
         Dictionary containing paginated items and pagination metadata.
+
+    Raises:
+        TypeError: If items is not a list.
+        TypeError: If page or page_size are not integers.
     """
+    if items is None:
+        raise TypeError("items must be a list, got None")
+    if not isinstance(items, list):
+        raise TypeError(f"items must be a list, got {type(items).__name__}")
+    if not isinstance(page, int):
+        raise TypeError(f"page must be an integer, got {type(page).__name__}")
+    if not isinstance(page_size, int):
+        raise TypeError(f"page_size must be an integer, got {type(page_size).__name__}")
+
     if page < 1:
+        logger.warning(f"page={page} is out of bounds, defaulting to 1")
         page = 1
     if page_size < 1:
+        logger.warning(f"page_size={page_size} is invalid, defaulting to 20")
         page_size = 20
     if page_size > 100:
+        logger.warning(f"page_size={page_size} exceeds maximum, clamping to 100")
         page_size = 100
 
     total_items = len(items)

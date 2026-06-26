@@ -3,6 +3,8 @@
 import sys
 import os
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 from src.shared.validators import validate_email, validate_phone, validate_price
@@ -115,6 +117,22 @@ class TestPaginateResults:
         result = paginate_results(items, page=1, page_size=150)
         assert result["pagination"]["page_size"] == 100
 
+    def test_none_items_raises_type_error(self):
+        with pytest.raises(TypeError, match="items must be a list, got None"):
+            paginate_results(None, page=1, page_size=10)
+
+    def test_non_list_items_raises_type_error(self):
+        with pytest.raises(TypeError, match="items must be a list"):
+            paginate_results("not a list", page=1, page_size=10)
+
+    def test_non_int_page_raises_type_error(self):
+        with pytest.raises(TypeError, match="page must be an integer"):
+            paginate_results([1, 2, 3], page="1", page_size=10)
+
+    def test_non_int_page_size_raises_type_error(self):
+        with pytest.raises(TypeError, match="page_size must be an integer"):
+            paginate_results([1, 2, 3], page=1, page_size="10")
+
 
 class TestSanitizeString:
     def test_removes_html_tags(self):
@@ -131,8 +149,12 @@ class TestSanitizeString:
         assert sanitize_string("") == ""
         assert sanitize_string(None) == ""
 
-    def test_non_string_input(self):
-        assert sanitize_string(123) == ""
+    def test_non_string_input_raises_type_error(self):
+        with pytest.raises(TypeError, match="sanitize_string expects a string"):
+            sanitize_string(123)
+
+        with pytest.raises(TypeError, match="sanitize_string expects a string"):
+            sanitize_string([])
 
 
 class TestRetryOperation:

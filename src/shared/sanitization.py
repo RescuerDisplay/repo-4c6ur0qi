@@ -1,6 +1,9 @@
 """Shared string sanitization utilities."""
 
+import logging
 import re
+
+logger = logging.getLogger(__name__)
 
 
 def sanitize_string(value: str) -> str:
@@ -13,9 +16,18 @@ def sanitize_string(value: str) -> str:
         value: The string to sanitize.
 
     Returns:
-        The sanitized string, or empty string if input is invalid.
+        The sanitized string, or empty string if input is empty.
+
+    Raises:
+        TypeError: If value is not a string or None.
     """
-    if not value or not isinstance(value, str):
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise TypeError(
+            f"sanitize_string expects a string, got {type(value).__name__}"
+        )
+    if not value:
         return ""
     value = value.strip()
     value = re.sub(r'<[^>]*>', '', value)
